@@ -7,6 +7,8 @@ const JUMP_VELOCITY = -250.0
 var actual_speed = 0
 
 var direction = 0
+var direction_no_zero = 0
+
 var onbarra = false
 var pre_grind_direction = 1
 var grind_direction = 0
@@ -30,9 +32,12 @@ func _physics_process(delta: float) -> void:
 	# catch direction
 	direction = Input.get_axis("ui_left", "ui_right")
 	
-	# catch grind direction
+	# catch grind direction & direction no zero
 	if  direction != 0:
 		pre_grind_direction = direction
+		direction_no_zero = direction
+	
+
 	
 	# default movements
 	handle_jump(delta)
@@ -119,4 +124,12 @@ func _on_boost_boost(boost_value: Variant, boost_direction: Variant) -> void:
 	else:
 		velocity += boost_value * boost_direction
 	
+	pass # Replace with function body.
+
+# heredada
+func _on_xboost_xboost(value: Variant) -> void:
+	if velocity.x < SPEED:
+		velocity.x = value * direction_no_zero
+	else:
+		velocity.x += value * direction_no_zero
 	pass # Replace with function body.
