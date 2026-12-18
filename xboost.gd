@@ -1,7 +1,7 @@
 extends Area2D
 
 signal xboost(value)
-var value = 150
+var value = 180
 
 var cd = 2.5
 var cd_timer = 0
