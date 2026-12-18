@@ -12,6 +12,7 @@ var actual_speed = 0
 
 var direction = 0
 var direction_no_zero = 0
+var direction_movement = 0
 
 var onbarra = false
 var pre_grind_direction = 1
@@ -21,7 +22,6 @@ var has_momentum = false
 # grind speed
 var grind_min_speed = 160.0
 var grind_speed = 0
-var grind_boost = 50
 
 enum state {
 	IDLE,
@@ -45,8 +45,8 @@ func _physics_process(delta: float) -> void:
 	# catch various variables ; grind direction, direction no zero
 	if  direction != 0:
 		pre_grind_direction = direction
+		direction_movement = sign(velocity.x)
 		direction_no_zero = direction
-	
 	
 	
 
@@ -77,16 +77,15 @@ func _physics_process(delta: float) -> void:
 	
 func handle_grind():
 	
-	print(velocity.x , " h")
+	print (grind_speed , grind_direction ," grind")
 	
 	velocity.x = grind_speed * grind_direction
 	has_momentum = true
 	
-	
-	
-	# REFACTORIZAR, FUNCIONA MAL
 	if is_on_wall():
-		grind_direction *= -1
+		
+		if sign(get_wall_normal().x) != grind_direction:
+			grind_direction = sign(get_wall_normal().x)
 	
 	if not onbarra and is_on_floor():
 		grind_speed = 0
@@ -122,6 +121,11 @@ func handle_sprite(delta):
 			$AnimatedSprite2D.flip_h = false
 		-1.0:
 			$AnimatedSprite2D.flip_h = true
+	
+	if actual_speed > 0 :
+		$AnimatedSprite2D.play("run", actual_speed * delta)
+	else:
+		$AnimatedSprite2D.play("idle")
 
 func switch_state(tostate: state):
 	cur_state = tostate
@@ -137,10 +141,10 @@ func _on_barra_barra() -> void:
 	if not has_momentum:
 		grind_direction = pre_grind_direction
 		
-	if actual_speed <= SPEED:
-		grind_speed = SPEED + grind_boost
+	if actual_speed <= grind_min_speed:
+		grind_speed = grind_min_speed
 	else:
-		grind_speed = actual_speed + grind_boost
+		grind_speed = actual_speed * 0.8 + grind_min_speed
 
 	switch_state(state.GRIND)
 
@@ -150,16 +154,26 @@ func _on_boost_boost(boost_value: Variant, boost_direction: Variant) -> void:
 	if abs(velocity.x) <= SPEED:
 		velocity.x = SPEED * boost_direction.x
 	
+	if grind_speed > 0:
+		grind_direction = boost_direction.x
+		grind_speed += boost_value
+	
 	velocity.x += boost_value * boost_direction.x
 	
 
 # heredada
 func _on_xboost_xboost(value: Variant) -> void:
 	
-	if abs(velocity.x) <= SPEED:
-		velocity.x = SPEED * direction_no_zero
+	# REHACER, SIMPLE, MOVERSE EN LA DIRECCION EN LA QUE MIRO, NO EN LA QUE ME MUEVO
 	
-	velocity.x += value * direction_no_zero
+	
+	if actual_speed <= SPEED:
+		velocity.x = (SPEED + value) * direction_no_zero 
+	else:
+		velocity.x = (actual_speed + value) * direction_no_zero
+
+
+
 
 		
 	pass # Replace with function body.

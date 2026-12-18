@@ -569,7 +569,7 @@ limit_bottom = 700
 position_smoothing_speed = 10.0
 
 [node name="Barra" type="StaticBody2D" parent="." unique_id=1232826057]
-position = Vector2(576, 616)
+position = Vector2(560, 520)
 script = ExtResource("3_rdhbp")
 
 [node name="Sprite2D" type="Sprite2D" parent="Barra" unique_id=1389602198]
